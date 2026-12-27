@@ -40,5 +40,4 @@ def execute_tool(tool_name: str, tool_args: dict, tool_use_id: str) -> dict:
         result["content"] = f"ERROR: Tool {tool_name} not found in registry"
         result["is_error"] = True
 
-    print("[DEBUG] EXECUTE TOOL OUTPUT: ", result)
     return result

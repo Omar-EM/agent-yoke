@@ -7,30 +7,32 @@ from .tools import TOOLS_SCHEMAS, execute_tool
 client = anthropic.Anthropic()
 messages = []
 
-def call_model(model: str, messages: list, tools_schemas: list[dict]=TOOLS_SCHEMAS) -> Message:
+
+def call_model(
+    model: str, messages: list, tools_schemas: list[dict] = TOOLS_SCHEMAS
+) -> Message:
     return client.messages.create(
-        model=model,
-        max_tokens=8000,
-        messages=messages,
-        tools=tools_schemas
+        model=model, max_tokens=8000, messages=messages, tools=tools_schemas
     )
 
-def tool_loop(messages: list) -> str:
-    resp = call_model("claude-haiku-5-5", messages)
-
-    while resp.stop_reason == "tool_use":
-        # keep the assistant turn that requested the tools
+def run_turn(model: str, messages: list, max_iterations: int = 10) -> str:
+    for _ in range(max_iterations):
+        resp = call_model(model, messages)
         messages.append({"role": "assistant", "content": resp.content})
 
-        # all results of that turn go together in one user message
+        if resp.stop_reason != "tool_use":
+            text = "".join(b.text for b in resp.content if b.type == "text")
+            if resp.stop_reason == "end_turn":
+                return text
+
+            return f"{text}\n[stopped: {resp.stop_reason}]"
+
         results = [
-            execute_tool(block.name, block.input, block.id)
-            for block in resp.content
-            if block.type == "tool_use"
+            execute_tool(b.name, b.input, b.id)
+            for b in resp.content
+            if b.type == "tool_use"
         ]
+
         messages.append({"role": "user", "content": results})
 
-        resp = call_model("claude-haiku-5-5", messages)
-
-    # the caller appends the final answer to messages
-    return "".join(b.text for b in resp.content if b.type == "text")
+    return "[stopped: iteration limit]"

@@ -1,13 +1,12 @@
-from anthropic.types.content_block import ContentBlock
 
 
-def is_assistant_resp(stop_reason: str) -> bool:
-    return stop_reason == "end_turn" 
-
-def is_tool_use_block(stop_reason: str) -> bool:
-    return stop_reason == "tool_use" 
-
-def parse_assistant_resp(resp_content: list[ContentBlock]) -> str:
-    for b in resp_content:
+def parse_ai_resp(messages: list) -> dict:
+    ai_message = messages[-1]
+    resp = ""
+    for b in ai_message["content"]:
         if b.type == "text":
-            return b.text
+            resp += b.text
+
+    ai_response = {"role": "assistant", "content": resp}
+
+    return ai_response

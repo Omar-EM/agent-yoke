@@ -1,0 +1,18 @@
+{
+    "id": "msg_011CiSKCUxnWcbQJCn5rfESu",
+    "container": "None",
+    "content": [
+        "ThinkingBlock(signature='CAQS7gQKEAgkGAI4AUIIdGhpbmtpbmcSDE2GSYLUmbdOnCF5PxoMtaeW8AxWQ6hR5Q9VIjDBT9beWjPSj2vV320VHwLLVv5xvMujPh2+LJnjM5zXBWue8njvb+FlcNCrnXZwuo8qiwTe3s6HCfwIojSazXuX4yjgBygGt6B9Ootwcd7hAKWljzXo9Jo/Bocs57HTASTJpFUH90pO2kVIBlZImy+LpnXQPc59VzDQ9iEwDuOEIMUwAZCcHAOVepCoCCtKw9L2a4INv9LC2SyrM6rVH8qJ+JkOSABfDB3OJSkdJOEZdAcHk+CGCreboV9bEQUKrq+WfxiEUEb0rm8jUZuZUdpxeX/NPQa2WJT0W6uRa3nkgepGOdFx0x4MrQ8qWUVaCox1hmqiGTYChSruh57WC7XvVQlbFvAsLgcF4b/Mk357Cbk3ug47GgvVe0X9DX1hQjVA+PINejDCYT7OTlstq0IqsHEg6wW43omwwlXZASEvRoWPLOmBpN5byAqwr9wWj0KFE8TlF02L06vuHSHyXHto/oXo/4OfPBv16G2TfKB3csLaySUOzseDi0puWLFQMHfCjS/KSMSM6XCQrqyceahLwqCosVLLmxsg2qsmxjNZ3A4DYYT1cLckh+TqITaHVNepUFjPH5mvFyJN+pLcQp9QkqQEf/RwGi0tKdssBwYn5INSsmvu3n9UN7H1OkKiCj1+LQaY1cO8DLR+wGWwVrsN7pvOHwI97JbLSXq8qcDru4063a4QRlUfBBd1yG7qr2eGbQfnN6HOhbRsMu3S0ekS+ayhZ0acbr6aW2uljtlQfWzG28Hl6AjDD2exdFI6GAE=', thinking='', type='thinking')",
+        "TextBlock(citations=None, text='The capital of Turkey is **Ankara**. Istanbul is the country's largest city, but Ankara has been the capital since 1923, when the Republic of Turkey was founded.', type='text')"
+    ],
+    "diagnostics": "None",
+    "model": "claude-opus-5-5",
+    "role": "assistant",
+    "stop_details": "None",
+    "stop_reason": "end_turn",
+    "stop_sequence": "None",
+    "type": "message",
+    "usage": "Usage(cache_creation=CacheCreation(ephemeral_1h_input_tokens=0, ephemeral_5m_input_tokens=0), cache_creation_input_tokens=0, cache_read_input_tokens=0, inference_geo="global", input_tokens=19, output_tokens=66, output_tokens_details=OutputTokensDetails(thinking_tokens=6), server_tool_use='None', service_tier='standard', speed='standard')",
+    "_request_id": "req_011CiSKCUjtN9NF3cvGWPD9f",
+    "_workspace_id": "wrkspc_01UefUC2opkVciyzqdQvDyUV"
+}

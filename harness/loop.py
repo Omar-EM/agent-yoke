@@ -3,9 +3,7 @@ from anthropic.types.message import Message
 
 from .tools import TOOLS_SCHEMAS, execute_tool
 
-
 client = anthropic.Anthropic()
-messages = []
 
 
 def call_model(
@@ -15,6 +13,8 @@ def call_model(
         model=model, max_tokens=8000, messages=messages, tools=tools_schemas
     )
 
+
+# Exactly 1 place where the model is called
 def run_turn(model: str, messages: list, max_iterations: int = 10) -> str:
     for _ in range(max_iterations):
         resp = call_model(model, messages)

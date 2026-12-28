@@ -5,6 +5,8 @@ LOOP_BREAKERS = ["q", "quit", "exit"]
 messages = []
 
 def main():
+    print("Welcome! Type your message and press Enter.")
+    print("Type 'q', 'quit', or 'exit' to leave.\n")
     while True:
         user_input = input("User> ")
         if user_input.lower() in LOOP_BREAKERS:

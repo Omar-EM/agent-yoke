@@ -1,15 +1,35 @@
+import functools
 from pathlib import Path
 
 SKIP_DIRS = ["__pycache__", ".venv", ".git",]
+WORKSPACE = Path.cwd().resolve()
 
+
+def safe_path(path: str) -> Path:
+    p = Path(path).resolve()
+    if not p.is_relative_to(WORKSPACE) or p.name.startswith(".env"):
+        raise PermissionError(f"access to {path} is not allowed")
+
+    return p
+
+def need_permission(tool):
+    @functools.wraps(tool)
+    def wrapped(*a, **kw):
+        i = input(f"Allow the exec of tool {tool.__name__}? (y/N): ")
+        if i.lower() == "n":
+            raise PermissionError("the user declined the usage of this tool")
+
+        return tool(*a, **kw)
+
+    return wrapped
 
 def read_file(fpath: str):
-    with open(fpath, "r") as file:
-        return file.read()
+    path = safe_path(fpath)
+    return path.read_text()
 
 
 def list_files(path: str) -> str:
-    dir_path = Path(path)
+    dir_path = safe_path(path)
     if not dir_path.exists():
         raise NotADirectoryError(f"the path `{path}` you're trying to list does not exist.")
 
@@ -22,8 +42,9 @@ def list_files(path: str) -> str:
     return out
 
 
+@need_permission
 def edit_file(fpath: str, old_str: str, new_str: str) -> str:
-    path = Path(fpath)
+    path = safe_path(fpath)
     content = path.read_text()
     count = content.count(old_str)
     if count != 1:

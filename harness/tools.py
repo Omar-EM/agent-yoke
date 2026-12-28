@@ -16,7 +16,7 @@ def need_permission(tool):
     @functools.wraps(tool)
     def wrapped(*a, **kw):
         i = input(f"Allow the exec of tool {tool.__name__}? (y/N): ")
-        if i.lower() == "n":
+        if i.lower() != "y":
             raise PermissionError("the user declined the usage of this tool")
 
         return tool(*a, **kw)
@@ -30,7 +30,7 @@ def read_file(fpath: str):
 
 def list_files(path: str) -> str:
     dir_path = safe_path(path)
-    if not dir_path.exists():
+    if not dir_path.exists() or not dir_path.is_dir():
         raise NotADirectoryError(f"the path `{path}` you're trying to list does not exist.")
 
     out = ""

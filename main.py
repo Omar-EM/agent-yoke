@@ -1,3 +1,5 @@
+import anthropic
+
 from harness.loop import run_turn
 
 
@@ -13,7 +15,10 @@ def main():
             break
 
         messages.append({"role": "user", "content": user_input})
-        print(f"AI> {run_turn('claude-haiku-5-5', messages)}")
+        try:
+            print(f"AI> {run_turn('claude-haiku-5-5', messages)}")
+        except anthropic.APIError as e:
+            print(f"API Error: {e}")
 
 
 if __name__ == "__main__":

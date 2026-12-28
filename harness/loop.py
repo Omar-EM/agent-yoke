@@ -17,8 +17,18 @@ def call_model(
 
 # Exactly 1 place where the model is called
 def run_turn(model: str, messages: list, max_iterations: int = 10) -> str:
+    turn_start = len(messages)-1        # index of the user's message
     for _ in range(max_iterations):
         resp = call_model(model, messages)
+
+        # When refusal by the anthropic API, clean the msg history to avoid 
+        # hitting refusals for other requests
+        # TODO: IF A TOOL_USE req run in this turn and a file has been modified, 
+        # we will remove the tool_use request without ROLL BACKING THE FILE
+        if resp.stop_reason == "refusal":
+            del messages[turn_start:]      # Remove the user req. responsible for this refusal
+            return f"[refused: {resp.stop_details.category or 'unspecified'}]"
+
         messages.append({"role": "assistant", "content": resp.content})
 
         if resp.stop_reason != "tool_use":
@@ -26,7 +36,7 @@ def run_turn(model: str, messages: list, max_iterations: int = 10) -> str:
             if resp.stop_reason == "end_turn":
                 return text
 
-            # Avoid situations where a tc is requested but can't be answred
+            # Avoid situations where a tc is requested but can't be answred (e.g max_tokens)
             # --> Permanent `messages` state corruption
             unanswred_tool_use = [
                 {

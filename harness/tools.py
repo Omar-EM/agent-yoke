@@ -1,9 +1,38 @@
+from pathlib import Path
+
+SKIP_DIRS = ["__pycache__", ".venv", ".git",]
+
+
 def read_file(fpath: str):
     with open(fpath, "r") as file:
         return file.read()
 
 
-TOOLS_REGISTRY = {"read_file": read_file}
+def list_files(path: str) -> str:
+    dir_path = Path(path)
+    if not dir_path.exists():
+        raise NotADirectoryError(f"the path `{path}` you're trying to list does not exist.")
+
+    out = ""
+    for root, dirs, files in dir_path.walk():
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for f in files:
+            out += str(root / f) + "\n"
+
+    return out
+
+
+def edit_file(fpath: str, old_str: str, new_str: str) -> str:
+    path = Path(fpath)
+    content = path.read_text()
+    count = content.count(old_str)
+    if count != 1:
+        raise ValueError(f"old_str must appear exactly once, found {count}")
+    path.write_text(content.replace(old_str, new_str))
+    return "File edited successfully"
+
+
+TOOLS_REGISTRY = {"read_file": read_file, "list_files": list_files, "edit_file": edit_file}
 
 TOOLS_SCHEMAS = [
     {
@@ -23,7 +52,53 @@ TOOLS_SCHEMAS = [
             },
             "required": ["fpath"],
         },
-    }
+    },
+    {
+        "name": "list_files",
+        "description": (
+            "Recursively list all files under a directory, one path per line. "
+            "Use this to discover which files exist before reading or editing them. "
+            "Skips __pycache__, .venv and .git. "
+            "Raise an Exception if the path provided does not exist."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Directory to list, absolute or relative to the current working directory. Use '.' for the current directory.",
+                }
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "edit_file",
+        "description": (
+            "Edit an existing text file by replacing old_str with new_str. "
+            "`old_str` must appear exactly once, so include enough surrounding text to make it unique. "
+            "This tool cannot create new files. "
+            "If the file or old_str is not found, an error message is returned instead."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "fpath": {
+                    "type": "string",
+                    "description": "Path to the file, absolute or relative to the current working directory.",
+                },
+                "old_str": {
+                    "type": "string",
+                    "description": "Exact text to replace, including whitespace and indentation. Must not be empty.",
+                },
+                "new_str": {
+                    "type": "string",
+                    "description": "Text to put in its place.",
+                },
+            },
+            "required": ["fpath", "old_str", "new_str"],
+        },
+    },
 ]
 
 

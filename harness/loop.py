@@ -1,6 +1,7 @@
 import anthropic
 from anthropic.types.message import Message
 
+from .prompts import SYSTEM_PROMPT
 from .tools import TOOLS_SCHEMAS, execute_tool
 
 MAX_TOKENS = 8000
@@ -11,7 +12,11 @@ def call_model(
     model: str, messages: list, tools_schemas: list[dict] = TOOLS_SCHEMAS
 ) -> Message:
     return client.messages.create(
-        model=model, max_tokens=MAX_TOKENS, messages=messages, tools=tools_schemas
+        model=model,
+        max_tokens=MAX_TOKENS,
+        system=SYSTEM_PROMPT,
+        messages=messages,
+        tools=tools_schemas,
     )
 
 

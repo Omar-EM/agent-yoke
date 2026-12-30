@@ -57,6 +57,7 @@ The SDK retries rate limits, server errors and connection errors itself, twice b
 | --- | --- |
 | `main.py` | Chat prompt and model choice |
 | `harness/loop.py` | Model call and agent loop |
+| `harness/prompts.py` | System prompt |
 | `harness/tools.py` | Tool functions, guardrails, schemas and dispatch |
 | `outputs/` | Sample API responses |
 

@@ -1,7 +1,11 @@
 import functools
 from pathlib import Path
 
-SKIP_DIRS = ["__pycache__", ".venv", ".git",]
+SKIP_DIRS = [
+    "__pycache__",
+    ".venv",
+    ".git",
+]
 WORKSPACE = Path.cwd().resolve()
 
 
@@ -11,6 +15,7 @@ def safe_path(path: str) -> Path:
         raise PermissionError(f"access to {path} is not allowed")
 
     return p
+
 
 def need_permission(tool):
     @functools.wraps(tool)
@@ -23,6 +28,7 @@ def need_permission(tool):
 
     return wrapped
 
+
 def read_file(fpath: str):
     path = safe_path(fpath)
     return path.read_text()
@@ -31,7 +37,9 @@ def read_file(fpath: str):
 def list_files(path: str) -> str:
     dir_path = safe_path(path)
     if not dir_path.exists() or not dir_path.is_dir():
-        raise NotADirectoryError(f"the path `{path}` you're trying to list does not exist.")
+        raise NotADirectoryError(
+            f"the path `{path}` you're trying to list does not exist."
+        )
 
     out = ""
     for root, dirs, files in dir_path.walk():
@@ -53,7 +61,21 @@ def edit_file(fpath: str, old_str: str, new_str: str) -> str:
     return "File edited successfully"
 
 
-TOOLS_REGISTRY = {"read_file": read_file, "list_files": list_files, "edit_file": edit_file}
+@need_permission
+def write_file(fpath: str, content: str) -> str:
+    path = safe_path(fpath)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content)
+
+    return f"Wrote {len(content)} characters to {fpath}"
+
+
+TOOLS_REGISTRY = {
+    "read_file": read_file,
+    "list_files": list_files,
+    "edit_file": edit_file,
+    "write_file": write_file
+}
 
 TOOLS_SCHEMAS = [
     {
@@ -120,13 +142,42 @@ TOOLS_SCHEMAS = [
             "required": ["fpath", "old_str", "new_str"],
         },
     },
+    {
+        "name": "write_file",
+        "description": (
+            "Create a text file, or replace the whole content of an existing one. "
+            "Missing parent directories are created. "
+            "To change part of an existing file, use edit_file instead."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "fpath": {
+                    "type": "string",
+                    "description": "Path to the file, absolute or relative to the current working directory.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The complete content of the file.",
+                },
+            },
+            "required": ["fpath", "content"],
+        },
+    },
 ]
 
 
 def execute_tool(tool_name: str, tool_args: dict, tool_use_id: str) -> dict:
     """execute the tool `tool_name` with the `tool_args`"""
 
-    print("[DEBUG] calling tool ", tool_name, " with args: ", tool_args, " with id: ", tool_use_id)
+    print(
+        "[DEBUG] calling tool ",
+        tool_name,
+        " with args: ",
+        tool_args,
+        " with id: ",
+        tool_use_id,
+    )
 
     result = {"type": "tool_result", "tool_use_id": tool_use_id}
     try:
